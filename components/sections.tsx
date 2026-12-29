@@ -402,9 +402,17 @@ export function Services() {
   );
 }
 
+const PORTFOLIO_PAGE_SIZE = 6;
+
 export function Portfolio() {
-  const { t } = useLang();
+  const { lang } = useLang();
+  return <PortfolioGallery key={lang} />;
+}
+
+function PortfolioGallery() {
+  const { t, lang } = useLang();
   const [active, setActive] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(PORTFOLIO_PAGE_SIZE);
 
   const filtered =
     active === 0
@@ -422,7 +430,11 @@ export function Portfolio() {
         {t.portfolio.categories.map((cat, i) => (
           <button
             key={cat}
-            onClick={() => setActive(i)}
+            type="button"
+            onClick={() => {
+              setActive(i);
+              setVisibleCount(PORTFOLIO_PAGE_SIZE);
+            }}
             className={`rounded-full px-5 py-2 text-sm font-semibold transition-all ${
               active === i
                 ? "bg-accent text-white shadow-lg shadow-accent/30"
@@ -435,7 +447,7 @@ export function Portfolio() {
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((item) => (
+        {filtered.slice(0, visibleCount).map((item) => (
           <div
             key={item.title}
             className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10"
@@ -455,6 +467,18 @@ export function Portfolio() {
           </div>
         ))}
       </div>
+
+      {visibleCount < filtered.length && (
+        <div className="mt-10 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((count) => Math.min(count + PORTFOLIO_PAGE_SIZE, filtered.length))}
+            className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-zinc-300 transition-all hover:border-accent hover:text-accent"
+          >
+            {lang === "ar" ? "عرض المزيد من الأعمال" : "Weitere Projekte anzeigen"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }
