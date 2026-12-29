@@ -95,6 +95,8 @@ function LangFields({
   };
 
   const categoryOptions = data.categories.slice(1);
+  const [showAll, setShowAll] = useState(false);
+  const visibleItems = showAll ? data.items : data.items.slice(0, 2);
 
   return (
     <div className="space-y-5">
@@ -120,7 +122,7 @@ function LangFields({
       <div>
         <p className="mb-3 text-sm font-medium text-zinc-400">الأعمال</p>
         <div className="space-y-4">
-          {data.items.map((item, i) => (
+          {visibleItems.map((item, i) => (
             <div key={i} className="space-y-3 rounded-xl border border-white/5 p-4">
               <ItemImage
                 item={item}
@@ -158,14 +160,27 @@ function LangFields({
             </div>
           ))}
         </div>
+        {data.items.length > 2 && (
+          <button
+            type="button"
+            onClick={() => setShowAll((prev) => !prev)}
+            aria-expanded={showAll}
+            className="mt-4 w-full rounded-xl border border-accent/30 px-4 py-3 text-sm font-medium text-accent transition-colors hover:bg-accent/10"
+          >
+            {showAll
+              ? "إخفاء الأعمال الإضافية"
+              : `عرض باقي الأعمال (${data.items.length - 2})`}
+          </button>
+        )}
         <button
           type="button"
-          onClick={() =>
+          onClick={() => {
+            setShowAll(true);
             set("items", [
               ...data.items,
               { title: "", category: categoryOptions[0] ?? "", image: "" },
-            ])
-          }
+            ]);
+          }}
           className="mt-3 rounded-xl border border-white/15 px-4 py-2 text-sm font-medium text-zinc-300 transition-colors hover:border-accent hover:text-accent"
         >
           + إضافة عمل
@@ -215,12 +230,14 @@ export function PortfolioForm({ initial }: { initial: PortfolioContent }) {
 
         {tab === "ar" ? (
           <LangFields
+            key="ar"
             data={content.ar}
             onChange={(ar) => setContent({ ...content, ar })}
             onError={(text) => setMessage({ ok: false, text })}
           />
         ) : (
           <LangFields
+            key="de"
             data={content.de}
             onChange={(de) => setContent({ ...content, de })}
             onError={(text) => setMessage({ ok: false, text })}
